@@ -1,0 +1,13 @@
+# vi: set ft=yaml.ansible :
+
+- name: Define dev alias
+  ansible.builtin.file:
+    src: "{{ role_path }}/fish/functions/dev.fish"
+    dest: "{{ config_directory }}/fish/functions/dev.fish"
+    state: link
+
+- name: Define dev-build alias
+  ansible.builtin.file:
+    src: "{{ role_path }}/fish/functions/dev-build.fish"
+    dest: "{{ config_directory }}/fish/functions/dev-build.fish"
+    state: link

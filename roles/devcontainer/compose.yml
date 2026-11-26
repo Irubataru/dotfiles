@@ -1,0 +1,48 @@
+services:
+  dev:
+    image: aleksandra-dev
+    build:
+      context: ${HOME}/.dotfiles
+      dockerfile: roles/devcontainer/ubuntu24.dockerfile
+      args:
+        BASE_IMAGE: ubuntu:24.04
+        USERNAME: aleksandra
+        USER_UID: ${DEV_UID:-1000}
+        USER_GID: ${DEV_GID:-1000}
+    user: "0:0"
+    working_dir: /home/aleksandra
+    volumes:
+      - nvim-data:/home/aleksandra/.local/share/nvim
+      - nvim-state:/home/aleksandra/.local/state/nvim
+      - nvim-cache:/home/aleksandra/.cache/nvim
+      - ${HOME}/.dotfiles:/home/aleksandra/.dotfiles
+    tty: true
+    stdin_open: true
+    entrypoint:
+      - /bin/bash
+      - -lc
+      - >
+        set -euo pipefail;
+        mkdir -p
+        /home/aleksandra/.local/share/nvim
+        /home/aleksandra/.local/state/nvim
+        /home/aleksandra/.cache/nvim;
+        chown -R ${DEV_UID:-1000}:${DEV_GID:-1000}
+        /home/aleksandra/.local/share/nvim
+        /home/aleksandra/.local/state/nvim
+        /home/aleksandra/.cache/nvim;
+        exec sudo -u aleksandra -H /usr/bin/fish
+    environment:
+      TERM: xterm-256color
+      FNM_DIR: /home/aleksandra/.fnm
+      PATH: /home/aleksandra/.local/bin:/home/aleksandra/.cargo/bin:/home/aleksandra/.fnm:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp=unconfined
+
+volumes:
+  nvim-data:
+  nvim-state:
+  nvim-cache:

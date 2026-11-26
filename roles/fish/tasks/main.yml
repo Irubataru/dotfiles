@@ -14,7 +14,7 @@
     name: "{{ data.user.username }}"
     shell: /bin/fish
   become: true
-  when: ansible_become | default(false)
+  when: install
 
 - name: Create fish config directories
   ansible.builtin.file:
@@ -33,18 +33,21 @@
     src: "{{ role_path }}/config.fish"
     dest: "{{ config_directory }}/fish/config.fish"
     state: link
+    force: "{{ force_links }}"
 
 - name: Link 00_paths.fish
   ansible.builtin.file:
     src: "{{ role_path }}/00_paths.fish"
     dest: "{{ config_directory }}/fish/conf.d/00_paths.fish"
     state: link
+    force: "{{ force_links }}"
 
 - name: Link keybinds.fish
   ansible.builtin.file:
     src: "{{ role_path }}/keybinds.fish"
     dest: "{{ config_directory }}/fish/functions/fish_user_key_bindings.fish"
     state: link
+    force: "{{ force_links }}"
 
 - name: Install fisher plugin manager
   ansible.builtin.include_tasks: fisher.yml

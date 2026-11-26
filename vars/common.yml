@@ -11,7 +11,13 @@ data:
     package_manager: pacman
     window_manager: hyprland
 
+  ansible:
+    force_links: false
+
   software:
+    neovim:
+      # Either snap or download
+      apt_install_method: snap
 
   zsh:
     atuin:

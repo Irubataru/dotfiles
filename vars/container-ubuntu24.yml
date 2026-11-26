@@ -1,0 +1,21 @@
+data:
+  user:
+    full_name: Aleksandra Glesaaen Ødegård
+    email: aleksandra@glesaaen.com
+
+  system:
+    distro: ubuntu
+    package_manager: apt
+    work: spn
+
+  ansible:
+    force_links: true
+
+  software:
+    cmake:
+      install_method: kitware
+      version: 4.4.3
+    docker:
+      aliases: true
+    neovim:
+      apt_install_method: download
