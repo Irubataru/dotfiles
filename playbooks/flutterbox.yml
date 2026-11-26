@@ -32,7 +32,6 @@
       - applications
       - awesome
       - clang
-      - common
       - git
       - gpg
       - gtk

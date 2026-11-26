@@ -26,7 +26,6 @@
       # Applications
       - alacritty
       - applications
-      - common
       - git
       - gpg
       - navi

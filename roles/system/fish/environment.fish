@@ -1,2 +1,2 @@
 set -gx EDITOR nvim
-set -gx VIDUAL nvim
+set -gx VISUAL nvim

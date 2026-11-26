@@ -10,7 +10,6 @@
       # Basics
       - system
       - basic
-      - common
       - pacman
       - zsh
       - atuin

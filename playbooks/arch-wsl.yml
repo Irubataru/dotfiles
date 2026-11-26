@@ -21,7 +21,6 @@
       - npm
 
       # Applications
-      - common
       - git
       - neovim
       - ssh
