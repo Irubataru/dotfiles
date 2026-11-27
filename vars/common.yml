@@ -15,6 +15,14 @@ data:
     force_links: false
 
   software:
+    clang:
+      version: 22
+      repo_series: noble
+      packages:
+        - clang
+        - clangd
+        - clang-format
+        - clang-tidy
     cmake:
       # package_manager or kitware
       method: package_manager

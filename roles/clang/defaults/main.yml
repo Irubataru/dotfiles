@@ -1,0 +1,8 @@
+clang:
+  version: 22
+  repo_series: noble
+  packages:
+    - clang
+    - clangd
+    - clang-format
+    - clang-tidy

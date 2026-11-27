@@ -1,5 +1,89 @@
-- name: Installing clang-format (apt)
-  ansible.builtin.apt:
-    name: clang-format
-    state: present
+## vi: set ft=yaml.ansible :
+
+- name: Normalize clang versions
+  ansible.builtin.set_fact:
+    clang_versions: >-
+      {{
+        clang.versions
+        if clang.versions is defined
+        else [clang.version]
+      }}
+    clang_default_version: >-
+      {{
+        clang.default_version
+        | default(
+            (clang.versions | last)
+            if clang.versions is defined
+            else clang.version
+          )
+      }}
+
+- name: Prepare LLVM APT repo
   become: true
+  block:
+    - name: Ensure keyrings dir exists
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Download LLVM ASCII-armored GPG key
+      ansible.builtin.get_url:
+        url: https://apt.llvm.org/llvm-snapshot.gpg.key
+        dest: /etc/apt/keyrings/llvm.asc
+        mode: "0644"
+
+    - name: Dearmor LLVM GPG key into apt keyring
+      ansible.builtin.command:
+        argv:
+          - gpg
+          - --dearmor
+          - --yes
+          - -o
+          - /etc/apt/keyrings/llvm.gpg
+          - /etc/apt/keyrings/llvm.asc
+        creates: /etc/apt/keyrings/llvm.gpg
+
+    - name: Add LLVM repo lists
+      ansible.builtin.copy:
+        dest: "/etc/apt/sources.list.d/llvm-{{ item }}.list"
+        content: >-
+          deb [signed-by=/etc/apt/keyrings/llvm.gpg]
+          https://apt.llvm.org/{{ clang.repo_series }}/
+          llvm-toolchain-{{ clang.repo_series }}-{{ item }} main
+        mode: "0644"
+      loop: "{{ clang_versions }}"
+
+    - name: Remove temporary LLVM ASCII-armored key
+      ansible.builtin.file:
+        path: /etc/apt/keyrings/llvm.asc
+        state: absent
+
+- name: Install requested clang toolchains
+  become: true
+  vars:
+    clang_packages: >-
+      {{
+        clang_versions
+        | product(clang.packages)
+        | map('reverse')
+        | map('join', '-')
+        | list
+      }}
+  ansible.builtin.apt:
+    name: "{{ clang_packages }}"
+    state: present
+    update_cache: true
+
+- name: Symlink default clang tools to /usr/local/bin
+  become: true
+  ansible.builtin.file:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    state: link
+    force: true
+  loop:
+    - src: "/usr/bin/clang-format-{{ clang_default_version }}"
+      dest: /usr/local/bin/clang-format
+    - src: "/usr/bin/clang-tidy-{{ clang_default_version }}"
+      dest: /usr/local/bin/clang-tidy

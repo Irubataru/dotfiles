@@ -1,3 +1,13 @@
+# vi: set ft=yaml.ansible :
+
+- name: Update default vars
+  ansible.builtin.set_fact:
+    clang: "{{ clang | combine(data.software.clang, recursive=True) }}"
+  when:
+    - data is defined
+    - data.software is defined
+    - data.software.clang is defined
+
 - name: Install clang packages (apt)
   ansible.builtin.import_tasks: apt.yml
   when:
