@@ -1,0 +1,3 @@
+cmake:
+  install_method: package_manager
+  version: latest

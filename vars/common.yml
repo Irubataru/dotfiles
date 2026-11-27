@@ -15,6 +15,9 @@ data:
     force_links: false
 
   software:
+    cmake:
+      # package_manager or kitware
+      method: package_manager
     neovim:
       # Either snap or download
       apt_install_method: snap

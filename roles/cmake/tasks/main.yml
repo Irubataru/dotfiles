@@ -1,0 +1,40 @@
+# vi: set ft=yaml.ansible :
+
+- name: Update default vars
+  ansible.builtin.set_fact:
+    cmake: "{{ cmake | combine(data.software.cmake, recursive=True) }}"
+  when:
+    - data is defined
+    - data.software is defined
+    - data.software.clang is defined
+
+- name: Install CMake via Kitware binary
+  when:
+    - install
+    - cmake.install_method == 'kitware'
+  become: true
+  block:
+    - name: Download CMake installer
+      ansible.builtin.get_url:
+        url: "https://github.com/Kitware/CMake/releases/download/v{{ cmake.version }}/cmake-{{ cmake.version }}-linux-x86_64.sh"
+        dest: /tmp/cmake.sh
+        mode: '0755'
+    - name: Install CMake
+      ansible.builtin.command:
+        cmd: sh /tmp/cmake.sh --skip-license --prefix=/usr/local
+      args:
+        creates: /usr/local/bin/cmake
+    - name: Cleanup installer
+      ansible.builtin.file:
+        path: /tmp/cmake.sh
+        state: absent
+
+- name: Install CMake (apt)
+  ansible.builtin.apt:
+    name: cmake
+    state: present
+  when:
+    - install
+    - package_manager == "apt"
+    - cmake.install_method == 'package_manager'
+  become: true

@@ -18,6 +18,7 @@
       - rust
 
       # Applications
+      - cmake
       - docker
       - git
       - neovim
