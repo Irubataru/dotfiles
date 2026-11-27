@@ -25,14 +25,6 @@ return {
     "mason-org/mason.nvim",
     opts = { ensure_installed = { "ruff", "ty" } },
   },
-  -- {
-  --   "mfussenegger/nvim-lint",
-  --   optional = true,
-  --   dependencies = "mason-org/mason.nvim",
-  --   opts = {
-  --     linters_by_ft = { python = { "mypy" } },
-  --   },
-  -- },
   {
     "nvim-treesitter/nvim-treesitter",
     opts = { ensure_installed = { "ninja", "rst" } },

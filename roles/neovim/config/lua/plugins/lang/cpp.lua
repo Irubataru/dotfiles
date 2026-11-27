@@ -12,7 +12,15 @@ end
 return {
   {
     "nvim-treesitter/nvim-treesitter",
-    opts = { ensure_installed = { "cpp" } },
+    opts = function(_, opts)
+      if type(opts.ensure_installed) == "table" then
+        table.insert(opts.ensure_installed, "cpp")
+      end
+
+      vim.filetype.add({
+        extension = { tpp = "cpp" },
+      })
+    end,
   },
   {
     "p00f/clangd_extensions.nvim",
@@ -106,6 +114,18 @@ return {
       adapters = {
         ["neotest-ctest"] = {
           is_test_file = is_test_file,
+          dap_adapter = "codelldb",
+          root = function(dir)
+            return require("neotest.lib").files.match_root_pattern(
+              -- NOTE: Do not include .clang-tidy as we might want local ones further in the repo
+              "CMakePresets.json",
+              "compile_commands.json",
+              ".clangd",
+              "build",
+              "out",
+              ".git"
+            )(dir)
+          end,
           -- extra_args = { "--preset", "default" },
           -- cmd = { "ctest", "--preset", "default" },
         },

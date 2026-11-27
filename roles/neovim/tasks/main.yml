@@ -3,7 +3,10 @@
 - name: Update default vars
   ansible.builtin.set_fact:
     neovim: "{{ neovim | combine(data.software.neovim, recursive=True) }}"
-  when: data.software.neovim is defined
+  when:
+    - data is defined
+    - data.software is defined
+    - data.software.neovim is defined
 
 - name: Install neovim using pacman
   ansible.builtin.import_tasks: pacman.yml

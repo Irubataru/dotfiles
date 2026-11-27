@@ -249,11 +249,13 @@ luasnip.add_snippets("ansible", {
         - name: Update default vars
           ansible.builtin.set_fact:
             <>: "{{ <> | combine(data.software.<>, recursive=True) }}"
-          when: data.software.<> is defined and data.software.<> | default(false)
+          when:
+            - data is defined
+            - data.software is defined
+            - data.software.<> is defined
       ]],
       {
         i(1, "varname"),
-        f(copy, 1),
         f(copy, 1),
         f(copy, 1),
         f(copy, 1),

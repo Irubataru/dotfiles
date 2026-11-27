@@ -6,3 +6,70 @@
     state: present
     classic: true
   become: true
+  when: neovim.apt_install_method == 'snap'
+
+- name: Install neovim (download)
+  become: true
+  when: neovim.apt_install_method == 'download'
+  vars:
+    neovim_version: "{{ neovim.version | default('latest') }}"
+    neovim_tarball_url: >-
+      {{
+        'https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz'
+        if neovim_version == 'latest'
+        else 'https://github.com/neovim/neovim/releases/download/' ~ neovim_version ~ '/nvim-linux-x86_64.tar.gz'
+      }}
+  block:
+    - name: Download neovim tarball
+      ansible.builtin.get_url:
+        url: "{{ neovim_tarball_url }}"
+        dest: /tmp/nvim-linux-x86_64.tar.gz
+        mode: "0644"
+
+    - name: Remove temporary extraction directory
+      ansible.builtin.file:
+        path: /tmp/nvim-linux-x86_64
+        state: absent
+
+    - name: Extract neovim tarball to temporary directory
+      ansible.builtin.unarchive:
+        src: /tmp/nvim-linux-x86_64.tar.gz
+        dest: /tmp
+        remote_src: true
+
+    - name: Install neovim bin directory
+      ansible.builtin.copy:
+        src: /tmp/nvim-linux-x86_64/bin/
+        dest: /usr/local/bin/
+        remote_src: true
+        mode: preserve
+
+    - name: Install neovim lib directory
+      ansible.builtin.copy:
+        src: /tmp/nvim-linux-x86_64/lib/
+        dest: /usr/local/lib/
+        remote_src: true
+        mode: preserve
+
+    - name: Install neovim share directory
+      ansible.builtin.copy:
+        src: /tmp/nvim-linux-x86_64/share/
+        dest: /usr/local/share/
+        remote_src: true
+        mode: preserve
+
+    - name: Remove temporary neovim extraction directory
+      ansible.builtin.file:
+        path: /tmp/nvim-linux-x86_64
+        state: absent
+
+    - name: Remove neovim tarball archive
+      ansible.builtin.file:
+        path: /tmp/nvim-linux-x86_64.tar.gz
+        state: absent
+
+- name: Install tree-sitter (cargo)
+  community.general.cargo:
+    name: tree-sitter-cli
+    state: present
+    locked: true

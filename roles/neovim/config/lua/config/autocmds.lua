@@ -41,6 +41,7 @@ local autoformat_ft = {
   "python",
   "cpp",
   "cuda",
+  "rust",
 }
 
 vim.api.nvim_create_autocmd({ "FileType" }, {
